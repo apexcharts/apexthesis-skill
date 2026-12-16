@@ -14,7 +14,7 @@ description: >
   Not for drawing charts or the apex-analyst chart toolbar: use apexcharts-skill.
 metadata:
   author: ApexCharts
-  version: "1.0.0"
+  version: "1.0.1"
   library_version: "0.1.0"
   category: data-analysis
   tags: [analysis, statistics, hypothesis-testing, web-component, apexthesis, apex-thesis]

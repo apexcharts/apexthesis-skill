@@ -1,6 +1,6 @@
 {
   "name": "apexthesis-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "AI coding skill for ApexThesis (<apex-thesis>): its README, REFERENCE and custom elements manifest, split by topic so AI assistants (Claude, Cursor, Copilot, etc.) write correct code for it.",
   "keywords": [
     "apexthesis",
