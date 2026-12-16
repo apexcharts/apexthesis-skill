@@ -1,0 +1,57 @@
+{
+  "name": "apexthesis-skill",
+  "version": "1.0.0",
+  "description": "AI coding skill for ApexThesis (<apex-thesis>): its README, REFERENCE and custom elements manifest, split by topic so AI assistants (Claude, Cursor, Copilot, etc.) write correct code for it.",
+  "keywords": [
+    "apexthesis",
+    "apex-thesis",
+    "analysis",
+    "statistics",
+    "web-component",
+    "ai",
+    "skill",
+    "claude",
+    "cursor",
+    "copilot",
+    "documentation",
+    "reference"
+  ],
+  "author": "ApexCharts <info@apexcharts.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/apexcharts/apexthesis-skill#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apexcharts/apexthesis-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/apexcharts/apexthesis-skill/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./SKILL.md": "./SKILL.md",
+    "./references/*": "./references/*",
+    "./manifest/custom-elements.json": "./manifest/custom-elements.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "SKILL.md",
+    "references",
+    "manifest",
+    "install",
+    ".cursorrules"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "test": "node --test tests/generate.test.mjs tests/package.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,892 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dist/apex-thesis.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The ApexThesis analysis workflow.",
+          "name": "ApexThesis",
+          "cssProperties": [
+            {
+              "description": "Font. Falls back to `--apx-font-family`.",
+              "name": "--at-font-family"
+            },
+            {
+              "description": "Text colour. Falls back to `--apx-fore`.",
+              "name": "--at-fore"
+            },
+            {
+              "description": "Secondary text colour.",
+              "name": "--at-muted"
+            },
+            {
+              "description": "Background. Falls back to `--apx-surface`.",
+              "name": "--at-surface"
+            },
+            {
+              "description": "Background of the answer and the controls.",
+              "name": "--at-raised"
+            },
+            {
+              "description": "Borders. Falls back to `--apx-grid`.",
+              "name": "--at-border"
+            },
+            {
+              "description": "Focus and accent colour, and the marks charts emphasise. Falls back to `--apx-accent`.",
+              "name": "--at-accent"
+            },
+            {
+              "description": "Text on the accent colour: the primary buttons' labels.",
+              "name": "--at-on-accent"
+            },
+            {
+              "description": "Colour of a supported verdict and of passed checks.",
+              "name": "--at-supported"
+            },
+            {
+              "description": "Colour of a partly supported verdict and of cautions.",
+              "name": "--at-partial"
+            },
+            {
+              "description": "Colour of a verdict the evidence does not settle.",
+              "name": "--at-unsettled"
+            },
+            {
+              "description": "Colour of a verdict that is not supported, of failed checks and of blocked claims.",
+              "name": "--at-not-supported"
+            },
+            {
+              "description": "Chart marks for context: the metric per period, and groups offsetting the change.",
+              "name": "--at-chart-context"
+            },
+            {
+              "description": "Background of the recent window in the metric chart.",
+              "name": "--at-chart-band"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The whole component.",
+              "name": "root"
+            },
+            {
+              "description": "The question and the question picker.",
+              "name": "header"
+            },
+            {
+              "description": "What differs after `load()` from when the project was saved, with a button that dismisses it.",
+              "name": "notice"
+            },
+            {
+              "description": "The findings board: the pinned findings in their order, and those that no longer hold.",
+              "name": "board"
+            },
+            {
+              "description": "The workflow steps, in Analyst mode.",
+              "name": "steps"
+            },
+            {
+              "description": "The current step, in Analyst mode.",
+              "name": "panel"
+            },
+            {
+              "description": "The verdict, the change and the recommendation.",
+              "name": "answer"
+            },
+            {
+              "description": "The charts after the answer: the metric per period, the change, and where it came from.",
+              "name": "charts"
+            },
+            {
+              "description": "The findings that survived the Skeptic.",
+              "name": "findings"
+            },
+            {
+              "description": "The checks behind the answer.",
+              "name": "checks"
+            },
+            {
+              "description": "Engine version, notes and methods.",
+              "name": "footer"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "register",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Defines `<apex-thesis>` unless the page already has it."
+            },
+            {
+              "kind": "method",
+              "name": "setApexCharts",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "ctor",
+                  "type": {
+                    "text": "ApexChartsLike | null"
+                  },
+                  "description": "The ApexCharts constructor, or `null`."
+                }
+              ],
+              "description": "Sets the ApexCharts constructor every `<apex-thesis>` on the page draws its charts with (ApexCharts 8.8.2 or\nlater). Without it the component uses a global `ApexCharts`, else imports the `apexcharts` package when a chart\nfirst renders. `null` forgets it."
+            },
+            {
+              "kind": "method",
+              "name": "setLicense",
+              "static": true,
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "An Apex licence key, or `''`."
+                }
+              ],
+              "description": "Sets the licence key for the page: every Apex product on it reads the same one, through apex-commons, and every\n`<apex-thesis>` restamps what it shows and takes its watermark off (or puts it back) as the key's plan allows. An\nempty key clears it."
+            },
+            {
+              "kind": "field",
+              "name": "data",
+              "type": {
+                "text": "DatasetInput | null"
+              },
+              "description": "Records as objects, or CSV text. Read by identity: assign a new array or string to change the data. Changes made to\nthe same array or its records in place are not supported: they start no run, and the analysis on show does not\ninclude them, but a drill-down that reads the rows again (after `worker` changes, the element leaves the page or\nthe worker restarts) can see them.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "roles",
+              "type": {
+                "text": "ThesisRoles | null"
+              },
+              "description": "What each column means. Required: the engine never guesses roles. Analyst mode suggests them for a person to confirm.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "datasetOptions",
+              "type": {
+                "text": "Omit<CreateDatasetOptions, 'roles'>"
+              },
+              "description": "Further dataset options: name, forced column types, date order, CSV options.",
+              "default": "{}"
+            },
+            {
+              "kind": "field",
+              "name": "question",
+              "type": {
+                "text": "Question | null"
+              },
+              "description": "The question to answer. Wins over `questions`. Analyst mode sets it when a person states one, and `load()` when\nthe project's preset is not offered.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "questions",
+              "type": {
+                "text": "PresetQuestion[]"
+              },
+              "description": "Questions the host defines for end users to pick from; the first is answered first.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "EngineOptions"
+              },
+              "description": "Engine options: reference date, seed, resamples, false-discovery rate.",
+              "default": "{}"
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "ThesisMode"
+              },
+              "description": "`answers` shows verdicts and evidence; `analyst` shows every gate of the workflow.",
+              "default": "'answers'",
+              "attribute": "mode",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "theme",
+              "type": {
+                "text": "ThesisTheme"
+              },
+              "description": "Colour scheme.",
+              "default": "'auto'",
+              "attribute": "theme",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "BCP 47 tag for numbers and plurals.",
+              "default": "the page's `lang`, else the runtime default",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "localeText",
+              "type": {
+                "text": "MessageOverrides<ThesisMessages> | null"
+              },
+              "description": "Overrides for any of the component's own words.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "manual",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "When set, nothing runs until `run()` is called, or `load()`, which runs its project once.",
+              "default": "false",
+              "attribute": "manual"
+            },
+            {
+              "kind": "field",
+              "name": "worker",
+              "type": {
+                "text": "ThesisWorker"
+              },
+              "description": "Where the engine runs. `auto` uses the package's own Web Worker (dist/worker.js) and falls back to the main thread\nwhen it cannot start; `off` runs on the main thread; a function returning a `Worker` uses that worker, with the same\nfallback. The function must create a new `Worker` on each call: the component stops the worker when it is done\nwith it (the element leaves the page, new data arrives while it computes, it crashes), and one worker serves one\nelement, so a worker handed out before is refused and the engine runs on the main thread. The attribute takes\n`auto` or `off`. A change takes effect from the next request; a run or a drill-down in progress starts again on\nthe new thread.",
+              "default": "'auto'",
+              "attribute": "worker"
+            },
+            {
+              "kind": "field",
+              "name": "charts",
+              "type": {
+                "text": "ThesisCharts"
+              },
+              "description": "`auto` draws the metric per period and where the change came from with ApexCharts when it is available; `off`\nnever loads ApexCharts and leaves those two charts out. The change strip needs no ApexCharts and always shows.",
+              "default": "'auto'",
+              "attribute": "charts"
+            },
+            {
+              "kind": "field",
+              "name": "board",
+              "type": {
+                "text": "'auto' | 'off'"
+              },
+              "description": "The findings board. `auto` puts a \"Pin to board\" toggle on every finding and shows the board as a view: the sixth\nAnalyst step, and an Answer and Board tab pair in Answers mode. `off` shows neither; `pin()`, `unpin()`,\n`movePin()`, `pinned`, `save()` and `load()` still carry the board's items.",
+              "default": "'auto'",
+              "attribute": "board"
+            },
+            {
+              "kind": "field",
+              "name": "view",
+              "type": {
+                "text": "'workflow' | 'board'"
+              },
+              "description": "Which view shows: `workflow` (the answer, or the Analyst steps) or `board` (the findings board). In Analyst mode\n`board` is the Board step, and a person picking a step sets it; in Answers mode it is the Board tab. Ignored while\n`board` is `off`.",
+              "default": "'workflow'",
+              "attribute": "view",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "analysis",
+              "type": {
+                "text": "Analysis | null"
+              },
+              "description": "The last analysis, or `null` before the first one finishes or after an error.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "activeQuestion",
+              "type": {
+                "text": "Question | null"
+              },
+              "description": "The question being answered: `question`, else the picked preset.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "tested",
+              "type": {
+                "text": "TestedHypothesis[]"
+              },
+              "description": "Every hypothesis tested so far: the analysis's own, then those added through `testHypothesis` or a drill-down, in\nthe order added. When the analysis runs again on the same question settings and roles (new data, new options, or\nthe decision reworded), the added ones are tested again on it, with no `thesis-hypothesis-tested` for each, and\nstay (one the engine now refuses, or one the new analysis tested itself, goes); when the settings or the roles\nchange, only those pinned to the board under the new question come back. They appear as each test completes, after\n`thesis-run-complete`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "engineThread",
+              "type": {
+                "text": "ThesisEngineThread | null"
+              },
+              "description": "Where the last request to the engine ran: `worker`, `main`, or `null` before the first.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "licenseExpiresAt",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "The date the page's licence key expires (`YYYY-MM-DD`, as the key states it: from the start of that day, UTC, the\ncomponent runs in evaluation mode), or `null` without a key. `thesis-license` reports changes, and its state is\n`expiring` from 30 days before this date, as read at the next analysis or licence change.",
+              "default": "null",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "diagnostics",
+              "return": {
+                "type": {
+                  "text": "ThesisDiagnostics"
+                }
+              },
+              "description": "What a bug report needs first, as plain JSON to paste: the versions, where the engine ran, the settings, the\nlicence's state and expiry, the shapes of the roles and the question, and the row count. Never the rows, a value\nfrom them, a column name or the question's words."
+            },
+            {
+              "kind": "method",
+              "name": "run",
+              "return": {
+                "type": {
+                  "text": "Promise<Analysis | null>"
+                }
+              },
+              "description": "Runs the analysis now. Resolves to the analysis, or `null` when there is nothing to analyse, it failed, or a newer\nrun superseded it. When `data`, `roles`, `datasetOptions` or `options` is assigned a new value while it runs and no\nnewer run is asked for (manual mode, in either `mode`), it runs again on the inputs current then before it\nfinishes, so the analysis on show always comes from the current inputs and its `thesis-run-start` is still followed\nby `thesis-run-complete`, or by `thesis-error` when those inputs cannot be analysed. `data` and `worker` are\ncompared by identity, the other inputs by value (a new object equal to the current one is no change); a change\nmade in place is not seen.\n\nInputs a saved project could not hold are refused with `thesis-error`, so that every project `save()` writes\nloads: a column name, filter value, dataset name or preset id over 1,000 characters, a decision with control\ncharacters other than tabs and line breaks, an `options.now` or `options.seed` that is not a safe whole number,\nor a window over 10,000 periods.\n\nWhile a `load()` is in progress and its run has not started, it starts nothing: with no `data` yet it resolves\n`null` at once (nothing to analyse, and the load's pinned items stay as they are); with `data` it resolves with\nthe load's own run, which runs once, at the reference date the load picks."
+            },
+            {
+              "kind": "method",
+              "name": "testHypothesis",
+              "return": {
+                "type": {
+                  "text": "Promise<TestedHypothesis | null>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "spec",
+                  "type": {
+                    "text": "HypothesisSpec"
+                  },
+                  "description": "The hypothesis, as the engine takes it: a scan candidate's `spec`, or one of a person's own."
+                }
+              ],
+              "description": "Tests a hypothesis against the last analysis's data, question and options, lets the Skeptic try to break it, and\nkeeps it with the analysis's own (see `tested` for when it is tested again or goes). A group, period or\nassociation the scan already searched keeps the scan's adjusted p-value. Pass a scan candidate's `spec` to drill\ninto it. A hypothesis already tested is shown and returned, not run again. At most 50 can be added to one\nanalysis, so a saved project holds them all. Resolves to `null`, with a `thesis-error`, when there is no analysis\nyet, 50 are added already, the hypothesis cannot be tested, or a saved project could not hold its spec (a window\nbelow 0 or over 10,000 periods, a column name or value over 1,000 characters, a period that is not a whole\nmillisecond), or, in manual mode, a step read a new `data` value since that analysis (the Data and Question steps\nread it to profile it): it is then never tested on the old rows, and the Scan and Tests steps say so in the\ncomponent's words (`testsDataChanged`). It resolves to `null` without an event when a newer analysis was asked for\nmeanwhile. One in progress when `worker` changes carries on with the next engine client.\nOne in progress when the element leaves the page waits for it to come back, as an interrupted run does, and then\ncarries on, so it settles only then; no new engine client or worker starts for it while the element is away."
+            },
+            {
+              "kind": "field",
+              "name": "pinned",
+              "type": {
+                "text": "ThesisBoardEntry[]"
+              },
+              "description": "The findings board, in its order: each pinned finding and how it stands on the current rows (`checking` until a\nrun's check reaches it). A new array each time. The entries, and their `id`, `question`, `spec` and `pinned`, are\nfrozen (a write throws in strict mode code), so nothing done to them changes what `save()` writes; `tested` is the\ntest the session holds, as `tested` hands it out.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "pin",
+              "return": {
+                "type": {
+                  "text": "ThesisBoardEntry | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "hypothesisId",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The id of a tested hypothesis whose finding the Skeptic kept."
+                }
+              ],
+              "description": "Pins a finding of the analysis on show to the findings board, last: `hypothesisId` names a tested hypothesis (the\nanalysis's own, a drill-down or a person's) whose finding the Skeptic kept. Returns its entry; the entry already\nthere when it is pinned; `null` when there is no such finding (a scan row, a test without a finding, a flat\nanswer), while a load is in progress, when 50 are pinned, or when a saved project could not hold the item (a\ncolumn name or value in it over 1,000 characters). Fires nothing. The entry's `pinnedHere` is `true`: this\nelement made its record of what it read from the finding on show."
+            },
+            {
+              "kind": "method",
+              "name": "unpin",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "itemId",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The board item's id (`P-` and a fingerprint)."
+                }
+              ],
+              "description": "Takes an item off the board. `false` when it is not there, or while a load is in progress. Fires nothing."
+            },
+            {
+              "kind": "method",
+              "name": "movePin",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "itemId",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The board item's id."
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  },
+                  "description": "Its new position, 0 first."
+                }
+              ],
+              "description": "Moves an item to `index` (0 first) on the board; the order is the person's, never a ranking. `true` when it\nmoved; `false` when it is not there, `index` is not a position on the board or is its position already, or while\na load is in progress. Fires nothing."
+            },
+            {
+              "kind": "method",
+              "name": "exportMarkdown",
+              "return": {
+                "type": {
+                  "text": "string | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "ThesisExportOptions"
+                  },
+                  "description": "`content` (`analysis`, the default, or `board`) and `date`, printed as given."
+                }
+              ],
+              "description": "The analysis on show, or the findings board, as a Markdown document in the component's words (`localeText`) and\nlocale. Synchronous and pure: call it inside a click handler and hand the text to the clipboard or a file, which\nthe host names and stores. Works in both modes and writes the same document in each.\n\n`content: 'analysis'` (the default) writes everything behind the answer on show: the question, the answer, the\nnumbers the test compared as tables (the two windows, every period in them, and where the change came from), the\nfindings, every check behind the answer, the data-quality issues, the scan with the tests that passed, the\nhypotheses tested since, notes, where the export came from and the methods; p and q values (with the effect size a\ncheck reports) only in the scan's table and where a check's own words quote what it found. `content: 'board'` writes the pinned\nfindings in the person's order (an order, not a ranking), named as the board names them, each citing its question\nfrom a table of the questions that says how many of each one's validated findings are pinned (and of how many, for\nthe question on show and each question the board's last check analysed), with the answer's advice on a question's\nown change, then the pinned items that do not hold, could not be checked, or are not yet checked on the current\ndata. A board finding's checks name each check that did not pass and its status, never what it found, and its limits\nleave out those the engine copied from such a check: no p or q value, and nothing such a check found. Both contents\nkeep the effect sizes the engine's own sentences state (a period's robust z, an association's r).\n\nWindow dates are ISO 8601 days in UTC. `date` is printed as given; without it the document carries no date, so the\nsame analysis always gives the same text. Text from the data, the host and the engine is escaped, so no Markdown\nrenderer turns it into markup, a link or an image (a host that renders the file to HTML should still sanitise\nthe result), and loses the direction controls (embeddings, overrides, isolates) that could reorder it. No strength,\nscore or confidence percentage; every interval with its level; every causal claim as not established, with the\nreason. Without a licence, one fixed line under the title and again at the end says it is an\nevaluation copy: the numbers are the same, and no `localeText` removes it. LF line ends, no BOM. Fires nothing."
+            },
+            {
+              "kind": "method",
+              "name": "printReport",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "{content?: ThesisReportContent}"
+                  },
+                  "description": "`content`: `analysis` (the default) or `board`, as for `exportMarkdown()`."
+                }
+              ],
+              "description": "Prints the analysis on show, or the findings board, as a report: a document of its own, never the host page,\nbuilt from the same report as `exportMarkdown()` (the same `content`, the same default) in the component's words\nand locale. Light whatever the page's scheme, in the host's direction and language, and every section written out,\nsince paper has no disclosure to open: the question; the answer; the change strip, its interval with its level;\nthe metric per period and, when the answer moved, each dimension's contributions as charts drawn for the page\n(the table in place of a chart that cannot be drawn); the findings, every causal claim as not established with\nthe reason, their limits and checks; and the rest of the export's sections. No strength, score or confidence\npercentage. Each text is an isolate of its own, so the engine's English keeps its punctuation in a right-to-left\nreport, and the report carries none of the direction controls the Markdown export leaves out. Without a licence,\nevery page carries one fixed line saying it is an evaluation copy with the same numbers, plus a tiled mark; nothing\nis left out or altered.\n\nThe report is a hidden, sandboxed frame in the component's own shadow root, filled through the DOM (no markup\nstring) and styled with constructed stylesheets, so it prints under a `style-src` without `'unsafe-inline'`, and\nunder Trusted Types, where ApexCharts cannot draw and the charts print as their tables. Only the frame's window is\nasked to print, never the host's. The frame stays until the next print or until the element leaves the page.\n\n`thesis-print-start` fires before the report is built, `thesis-print-end` once the print dialog has closed or\nprinting turned out to be impossible. Neither can tell whether the person printed or cancelled: browsers do not\nsay. Focus then returns to the element that had it. The analysis on show is printed: a run in progress does not\nhold it up, and the licence is read once, as the report is built. With `content: 'board'`, a check of the pinned\nfindings on new data that is under way is waited for, so that each prints as it stands on the current data."
+            },
+            {
+              "kind": "method",
+              "name": "save",
+              "return": {
+                "type": {
+                  "text": "ThesisProject"
+                }
+              },
+              "description": "The project on show, as plain JSON to store: the inputs of the analysis on show (not the current properties),\nthe reference date it was pinned to, the hypotheses added to it in order, the board in its order, and what the\nanswer said. No rows, no computed number or sentence, no licence key or stamp, no view state. Every project it\nwrites loads: a run, a hypothesis or a pin a project could not hold is refused where it enters.\n\nWhile a load is in progress, the project being loaded, so an autosave never stores an empty one in its place.\nWith no analysis on show, the last project that held one, with the board as it is now, while its question and\nroles are still the element's: after a load that ended without its run (it failed, was aborted, or new rows or\noptions replaced it), that project; after a run that failed on new rows or options, or found nothing to analyse,\nthe analysis on show before it with its added hypotheses (a run that succeeds again brings them back). Otherwise a\ndraft from the current properties (`data`, `now` and `answer` null, no hypotheses, the board kept; an input a\nproject could not hold left out; the preset id of a loaded project whose preset this page does not offer kept,\nwhile `question` is the one the load set). A drill-down still in flight is not on show and not saved: save again on\n`thesis-hypothesis-tested`. Besides what the host does itself, what it returns changes only after\n`thesis-run-complete`, `thesis-hypothesis-tested`, `thesis-board-change`, `thesis-load`, `thesis-question-change`,\n`thesis-roles-change` or `thesis-error` (a failed run whose question or roles changed: a draft of them), so hosts\nsave on those; a preset a person picks while no analysis is on show (before there are data and roles, or in manual\nmode before `run()`) is in the draft at once, and saved with the next of them."
+            },
+            {
+              "kind": "method",
+              "name": "load",
+              "return": {
+                "type": {
+                  "text": "Promise<ThesisLoadResult | null>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "project",
+                  "type": {
+                    "text": "ThesisProject | string"
+                  },
+                  "description": "The object `save()` returned, or its JSON text."
+                },
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "ThesisLoadOptions"
+                  },
+                  "description": "`signal`, an `AbortSignal` that aborts the load."
+                }
+              ],
+              "description": "Loads a saved project (the object `save()` returned, or its JSON text) and analyses it again on the rows set now:\nnothing from the project is ever shown as a result. Never rejects.\n\nChecked first, before anything changes: a project that is not readable JSON, over 256 kB, not a project, saved in\na newer format version, or with a field of the wrong type, an unknown value or a cap exceeded is refused; the\npromise resolves `null` and `thesis-error` carries a `ThesisLoadError` naming the field. Fields this version does\nnot know are ignored and listed in `ignored`. Then, at once: `roles`, `datasetOptions` and `options` are set from\nthe project, except a saved `options.resamples` above both the engine's default (1,000) and the `options.resamples`\nthis page set itself before `load()`: that one is not applied (this page's own stays, else the default) and\n`ignored` lists `inputs.options.resamples`. The preset it came from is picked when the host still has one with\nthat id and an equal question, else `question` is set (and wins over presets, as always) and `save()` keeps writing\nthe project's preset id while `question` is still that one. The analysis, the added hypotheses and the board on\nshow are cleared. It waits for `data` when there is none (setting `data` after `load()` gives what setting it\nbefore does) and for the element to be on the page, compares the rows with the saved ones, and runs once, also in\nmanual mode, with `thesis-run-start` and `thesis-run-complete` (or `thesis-error`, which ends it with\n`status: 'error'`, the inputs left applied); a `run()` call meanwhile waits for that run. On the rows it was saved\nwith (the same rows in the same order) it uses the saved reference date, so the same rows give the same analysis,\nand `options` is the project's; on other rows (and for a project with no analysis) the project's own\n`options.now`, a date chosen for the rows it was saved with, is left out of `options`: the analysis is as of the\n`options.now` this page had set itself before `load()`, else today. (This page's own settings: while `options` is\nstill the object an earlier load set, those from before that load; once the host assigns `options`, the host's.)\nThe added hypotheses are tested again in order, with no `thesis-hypothesis-tested` for each, and the board is\nchecked on the current rows. It resolves with what differs from when the project was saved, dispatches\n`thesis-load` with the same, and shows a notice when the rows differ, hypotheses could not be tested, pinned\nfindings do not hold or repeat one another, or the answer changed.\n\nA newer `load()`, a new value for `data`, `roles`, `datasetOptions`, `options`, `question` or `questions`, or a\nperson picking another preset or question, supersedes it (`status: 'superseded'`); `options.signal` aborts it\n(`status: 'aborted'`). Either way the inputs it set stay set. A `signal` that is not an `AbortSignal` refuses the\nload as a refused project is refused: `null`, a `ThesisLoadError` (`invalid`, path `options.signal`), nothing changed.\nA new value equal to the current one (the same JSON, keys in any order) is no change: it does not supersede a load."
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<ThesisRunStartDetail>"
+              },
+              "description": "An analysis is about to run.",
+              "name": "thesis-run-start"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisRunCompleteDetail>"
+              },
+              "description": "An analysis finished.",
+              "name": "thesis-run-complete"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisErrorDetail>"
+              },
+              "description": "The data, the question or a hypothesis could not be analysed, `load()` refused a project, or a person pressed a pin toggle on a finding a saved project could not hold.",
+              "name": "thesis-error"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisQuestionChangeDetail>"
+              },
+              "description": "A person stated the question in Analyst mode.",
+              "name": "thesis-question-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisRolesChangeDetail>"
+              },
+              "description": "A person confirmed the column roles in Analyst mode.",
+              "name": "thesis-roles-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisHypothesisTestedDetail>"
+              },
+              "description": "A hypothesis added after the analysis was tested.",
+              "name": "thesis-hypothesis-tested"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisLoadResult>"
+              },
+              "description": "A `load()` ended: loaded, failed, superseded or aborted.",
+              "name": "thesis-load"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisBoardChangeDetail>"
+              },
+              "description": "A person pinned, unpinned or moved a finding, or the check after a run changed how a pinned finding stands or what `save()` writes (an added hypothesis the engine now refuses, or a pinned drill-down brought back with its question); a run that failed or had nothing to analyse, leaving every item `unavailable`, counts as such a check. Not for `pin()`, `unpin()`, `movePin()` or `load()`: `thesis-load` reports the check of a load's own run, and a check that goes on after its load was aborted or superseded is announced here.",
+              "name": "thesis-board-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisPrintStartDetail>"
+              },
+              "description": "`printReport()` is about to build its report document.",
+              "name": "thesis-print-start"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisPrintEndDetail>"
+              },
+              "description": "`printReport()` is done: printed, cancelled or not possible. Neither print event fires when `printReport()` resolves `false` at once (nothing to print, the element not on the page, no `print()`).",
+              "name": "thesis-print-end"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisViewChangeDetail>"
+              },
+              "description": "A person switched between the workflow and the findings board.",
+              "name": "thesis-view-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ThesisLicenseDetail>"
+              },
+              "description": "The page licence's state: once when the element connects, then when it changes (a key set, cleared or refused; 30 days before expiry and expiry are seen at the next analysis or licence change, not on a timer). Each element fires its own.",
+              "name": "thesis-license"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "'auto' | 'off'"
+              },
+              "description": "Where the engine runs. `auto` uses the package's own Web Worker (dist/worker.js) and falls back to the main thread\nwhen it cannot start; `off` runs on the main thread; a function returning a `Worker` uses that worker, with the same\nfallback. The function must create a new `Worker` on each call: the component stops the worker when it is done\nwith it (the element leaves the page, new data arrives while it computes, it crashes), and one worker serves one\nelement, so a worker handed out before is refused and the engine runs on the main thread. The attribute takes\n`auto` or `off`. A change takes effect from the next request; a run or a drill-down in progress starts again on\nthe new thread.",
+              "name": "worker",
+              "default": "'auto'",
+              "fieldName": "worker"
+            },
+            {
+              "name": "mode",
+              "type": {
+                "text": "ThesisMode"
+              },
+              "description": "`answers` shows verdicts and evidence; `analyst` shows every gate of the workflow.",
+              "default": "'answers'",
+              "fieldName": "mode"
+            },
+            {
+              "name": "theme",
+              "type": {
+                "text": "ThesisTheme"
+              },
+              "description": "Colour scheme.",
+              "default": "'auto'",
+              "fieldName": "theme"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "BCP 47 tag for numbers and plurals.",
+              "default": "the page's `lang`, else the runtime default",
+              "fieldName": "locale"
+            },
+            {
+              "name": "manual",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "When set, nothing runs until `run()` is called, or `load()`, which runs its project once.",
+              "default": "false",
+              "fieldName": "manual"
+            },
+            {
+              "name": "charts",
+              "type": {
+                "text": "ThesisCharts"
+              },
+              "description": "`auto` draws the metric per period and where the change came from with ApexCharts when it is available; `off`\nnever loads ApexCharts and leaves those two charts out. The change strip needs no ApexCharts and always shows.",
+              "default": "'auto'",
+              "fieldName": "charts"
+            },
+            {
+              "name": "board",
+              "type": {
+                "text": "'auto' | 'off'"
+              },
+              "description": "The findings board. `auto` puts a \"Pin to board\" toggle on every finding and shows the board as a view: the sixth\nAnalyst step, and an Answer and Board tab pair in Answers mode. `off` shows neither; `pin()`, `unpin()`,\n`movePin()`, `pinned`, `save()` and `load()` still carry the board's items.",
+              "default": "'auto'",
+              "fieldName": "board"
+            },
+            {
+              "name": "view",
+              "type": {
+                "text": "'workflow' | 'board'"
+              },
+              "description": "Which view shows: `workflow` (the answer, or the Analyst steps) or `board` (the findings board). In Analyst mode\n`board` is the Board step, and a person picking a step sets it; in Answers mode it is the Board tab. Ignored while\n`board` is `off`.",
+              "default": "'workflow'",
+              "fieldName": "view"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "apex-thesis",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ApexThesis",
+          "declaration": {
+            "name": "ApexThesis",
+            "module": "dist/apex-thesis.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "apex-thesis",
+          "declaration": {
+            "name": "ApexThesis",
+            "module": "dist/apex-thesis.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/index.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ApexThesis",
+          "declaration": {
+            "name": "ApexThesis",
+            "module": "dist/apex-thesis.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ThesisLoadError",
+          "declaration": {
+            "name": "ThesisLoadError",
+            "module": "dist/project.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MESSAGES_EN",
+          "declaration": {
+            "name": "MESSAGES_EN",
+            "module": "dist/messages.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "messagesFor",
+          "declaration": {
+            "name": "messagesFor",
+            "module": "dist/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/messages.js",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "MESSAGES_EN",
+          "type": {
+            "text": "ThesisMessages"
+          },
+          "default": "{ noQuestion: 'Ask a question first: every analysis starts from the decision it informs.', noData: 'No data yet. Supply records or CSV text.', noRoles: 'Declare what each column means (time, measures, dimensions) before analysing.', running: 'Testing what the data supports...', run: 'Run again', answerAnnounced: 'Answer updated: {verdict}, {metric}.', questionPicker: 'Question', questionMeta: '{metric} per {grain}, last {window} against the {window} before, material at {materiality}', answerHeading: 'Answer', verdict: { SUPPORTED: 'Supported', PARTIALLY_SUPPORTED: 'Partly supported', INCONCLUSIVE: 'Not settled', NOT_SUPPORTED: 'Not supported', untested: 'Not tested', }, moved: {up: 'Up', down: 'Down', flat: 'No material change', unclear: 'Unclear'}, changeLabel: 'Change', interval: '{level} interval {low} to {high}', intervalUnbounded: 'too variable to bound', materiality: 'material at {materiality}', recommendation: {act: 'Act', monitor: 'Monitor', no_change: 'No change needed', withheld: 'Advice withheld'}, settleHeading: 'What would settle it', whereHeading: 'Where it came from', whereItem: '{group}: {change} ({share} of the change)', mechanismHeading: 'What moved', mechanism: { volume: 'The number of records', value: 'Value per record', mix: 'The mix between groups', mixed: 'Both the number of records and value per record', }, findingsHeading: '{count, plural, =0 {No findings} one {# finding} other {# findings}}', noFindings: 'No finding survived the Skeptic.', rung: {OBSERVATION: 'Observed', CORRELATION: 'Correlation', ASSOCIATION: 'Association', PREDICTION: 'Prediction'}, blocked: 'Not established', limitations: '{count, plural, one {# limit} other {# limits}}', checksHeading: '{count, plural, one {How this was checked: # check} other {How this was checked: # checks}}', status: {pass: 'Passed', warn: 'Caution', fail: 'Failed', na: 'Not applicable'}, notesHeading: 'Notes', methodsHeading: 'Methods', footer: 'ApexThesis engine {version}, {rows, number} records', error: 'The analysis could not run: {message}', load: { heading: 'Saved project loaded.', dataToday: 'The data differ from the data it was saved with, so it was analysed again on the current data, as of today.', dataHost: 'The data differ from the data it was saved with, so it was analysed again on the current data, as of the reference date this page sets.', hypothesesFailed: '{count, plural, one {# added hypothesis could not be tested on the current data.} other {# added hypotheses could not be tested on the current data.}}', boardNotHolding: '{count, plural, one {# pinned finding does not hold, or could not be checked, on the current data.} other {# pinned findings do not hold, or could not be checked, on the current data.}}', boardMerged: '{count, plural, one {# pinned item was the same finding as another on the board, so it is shown once.} other {# pinned items were the same finding as others on the board, so each is shown once.}}', answerChanged: 'The answer differs from the one saved with the project.', dismiss: 'Dismiss', }, board: { views: 'Views', viewAnswer: 'Answer', viewBoard: 'Board', viewBoardCount: 'Board ({count, number})', heading: 'Findings board', intro: 'Findings you pinned, each checked again on the current data. The order is yours, not a ranking.', empty: 'Nothing is pinned yet. Pin a finding to keep it here with its evidence. Only findings the Skeptic kept can be pinned.', pin: 'Pin to board', moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove from board', controlName: '{action}: {name}', nameChange: 'Change: {population}', nameMechanism: 'What moved: {population}, {component}', nameAnomaly: 'Period: {population}, {grain} of {period}', nameAssociation: 'Association: {x} and {y}', nameApart: '{name} ({setting})', apartWindow: 'last {periods}', nameQuestion: '{name} (question {index, number})', cutValue: '\"{value}\" (cut short)', openCheck: '{status}: {check}', componentVolume: 'number of records', componentValue: 'value per record', checking: 'Checking on the current data', changedVerdict: 'Checked again on the current data: {then} when pinned, {now} now.', changedVerdictLoaded: 'Checked again on the current data: {now} now, not the verdict it had when pinned.', changedWords: 'Checked again on the current data: the numbers have changed since it was pinned.', notHoldingHeading: '{count, plural, one {# pinned finding does not hold, or could not be checked, on the current data} other {# pinned findings do not hold, or could not be checked, on the current data}}', doesNotHold: '{name}: does not hold on the current data ({now} now; {then} when pinned).', doesNotHoldLoaded: '{name}: does not hold on the current data ({now} now).', unavailable: '{name}: could not be checked: {reason}', noAnalysis: 'There is no analysis of the current data to check it against: it is checked at the next run that has a question, data and roles.', adviceHeading: 'What to do', question: 'Question', population: 'Population: {population}', expected: 'Expected direction: {direction}', provenanceQuestion: '{settings}. {population}', provenanceQuestionExpected: '{settings}. {population}. {expected}', compared: 'Compared', windows: '{recentFrom} to {recentTo} against {priorFrom} to {priorTo}', period: 'The period starting {period}', pairs: '{count, plural, one {# complete pair} other {# complete pairs}}', data: 'Data', dataLine: '{name}: {rows, plural, one {# record} other {# records}}, complete to {lastDay}', dataLineUndated: '{name}: {rows, plural, one {# record} other {# records}}', fingerprint: 'Data fingerprint {id}', engine: 'Engine {version}', provenanceData: '{data}. {fingerprint}. {engine}', provenanceDataUnnamed: '{fingerprint}. {engine}', announcePinned: 'Pinned {name}. {count, plural, one {# finding is on the board.} other {# findings are on the board.}}', announceRemoved: 'Removed {name}. {count, plural, =0 {The board is empty.} one {# finding is on the board.} other {# findings are on the board.}}', announceMoved: 'Moved {name} to position {position, number} of {count, number}.', announceChecked: '{count, plural, one {# pinned finding does not hold, or could not be checked, on the current data.} other {# pinned findings do not hold, or could not be checked, on the current data.}}', announceFull: 'Could not pin {name}: the board holds at most {count, number} findings. Remove one to pin another.', announceUnsaved: 'Could not pin {name}: a saved project holds column names and values of at most {count, number} characters, and this finding has a longer one.', announceLocked: 'Could not change {name} on the board while a project is loading. Try again once it has loaded.', }, export: { date: 'Date: {date}', questionHeading: 'Question', decision: 'Decision', metric: 'Metric', population: 'Population', filter: '{column} = {value}', windows: 'Windows', windowsValue: 'the last {recent} ({recentDates}) against the {prior} before ({priorDates})', windowsUndated: 'the last {recent} against the {prior} before', dates: '{first} to {last}', materiality: 'Smallest change that matters', expected: 'Expected direction', numbersHeading: 'The numbers the test compared', windowColumn: 'Window', datesColumn: 'Dates', meanColumn: 'Mean per {grain}', recordsColumn: 'Records', changeRow: 'Change', seriesHeading: '{metric} per {grain}, both windows', seriesHistory: 'The test also used {periods} of earlier history, not listed.', checksSummary: '{count, plural, one {# check} other {# checks}}: {passed, number} passed, {warned, number} with a caution, {failed, number} failed.', testedHeading: 'Hypotheses tested since', testedItem: '{statement} ({source})', issue: '{title} ({records}). {impact}', scanPassed: 'Tests that passed', scanNone: 'No exploratory test passed both the false-discovery rate and the materiality threshold.', scanRejected: '{count, plural, one {# other test did not pass.} other {# other tests did not pass.}}', aboutHeading: 'About this export', data: 'Data: {name}, {rows, plural, one {# record} other {# records}}, fingerprint {id}', lastDay: 'Last complete day in the data: {day} (UTC)', roles: 'Roles: {roles}', roleColumns: '{role}: {columns}', roleTime: 'Time', roleMeasures: 'Measures', roleDimensions: 'Dimensions', roleEntity: 'Entity', roleDrivers: 'Drivers', versions: 'ApexThesis engine {engine}, apex-thesis {component}', locale: 'Numbers written for {locale}; dates are ISO 8601 calendar days in UTC.', boardIntro: \"Findings a person pinned, each checked again on the current data. The order is the person's, not a ranking.\", boardEmpty: 'Nothing is pinned.', questionsHeading: 'Questions', questionColumn: 'Question', decisionColumn: 'Decision', settingsColumn: 'Settings', pinnedColumn: 'On the board', questionId: 'Q{index}', cite: 'Question {id}', citedName: '{name} ({question})', pinnedOf: '{pinned, number} of {count, plural, one {# validated finding} other {# validated findings}} pinned', pinnedUncounted: '{pinned, plural, one {# validated finding pinned} other {# validated findings pinned}}; not the question analysed on show, so its other findings are not counted', boardHeading: '{count, plural, =0 {On the board: no findings} one {On the board: # finding} other {On the board: # findings}}', closingHeading: '{count, plural, one {# pinned item is not a finding on the current data} other {# pinned items are not findings on the current data}}', notChecked: '{name}: not yet checked on the current data.', printAnalysisTitle: 'Analysis report', printBoardTitle: 'Findings board', }, stepsLabel: 'Workflow steps', step: {question: 'Question', data: 'Data', scan: 'Scan', tests: 'Tests', answer: 'Answer', board: 'Board'}, stepCount: { data: '{count, plural, one {# issue} other {# issues}}', scan: '{count, plural, one {# test} other {# tests}}', tests: '{count, plural, one {# hypothesis} other {# hypotheses}}', board: '{count, plural, one {# pinned} other {# pinned}}', }, questionIntro: 'Every analysis starts from the decision it informs. Nothing is tested until the decision is stated.', form: { decision: 'Decision this informs', decisionPlaceholder: 'Should we adjust the sales plan for next quarter?', metric: 'Metric', grain: 'Period', window: 'Periods in each window', windowHint: 'The most recent periods, compared with the same number just before them. Empty uses the default.', materiality: 'Smallest change that matters (%)', expected: 'Expected direction', population: 'Population', dimension: 'Dimension', value: 'Value', submit: 'Analyse', }, grain: {day: 'Day', week: 'Week', month: 'Month'}, expected: {any: 'No expectation', up: 'Up', down: 'Down'}, allRecords: 'All records', rolesFirst: 'Declare what each column means in the Data step first: the metric is one of the declared measures.', rolesHeading: 'What each column means', rolesSuggested: 'Suggested from the column names and values. Nothing is analysed until you confirm them.', rolesDeclared: 'The roles in use. Change any and apply them to analyse again.', role: { time: 'Time', measure: 'Measure', dimension: 'Dimension', entity: 'Entity', driver: 'Driver', none: 'Not used', }, rolesColumns: {column: 'Column', role: 'Role', reason: 'Why suggested'}, useRoles: 'Use these roles', rolesInvalid: { time: 'Choose at most one time column.', entity: 'Choose at most one entity column.', measure: 'Choose at least one measure.', }, profileHeading: 'Columns', profileSummary: '{rows, plural, one {# record} other {# records}}, {columns, plural, one {# column} other {# columns}}, {duplicates, plural, =0 {no duplicate rows} one {# duplicate row} other {# duplicate rows}}', profileColumns: {column: 'Column', type: 'Type', missing: 'Missing', distinct: 'Distinct', values: 'Values'}, type: {number: 'Number', date: 'Date', string: 'Text', boolean: 'Yes or no'}, range: '{min} to {max}', profileAfterRoles: 'The column profile and the data checks appear once the roles are declared.', reading: 'Reading the data...', issuesHeading: 'Data-quality issues', noIssues: 'No data-quality issue found.', severity: {high: 'High', medium: 'Medium', low: 'Low'}, issueRecords: '{records, plural, one {# record} other {# records}}', remedy: 'Fix', assertionsHeading: '{count, plural, one {# data test} other {# data tests}}, {failed, plural, =0 {all passed} other {# failed}}', scanIntro: '{count, plural, one {# exploratory test} other {# exploratory tests}}, with the false-discovery rate held at {alpha} within each family (Benjamini-Hochberg). Only a test that passes it and the materiality threshold becomes a hypothesis.', noScan: 'The scan ran no test.', family: { change: '{count, plural, one {Groups: # test} other {Groups: # tests}}', anomaly: '{count, plural, one {Periods: # test} other {Periods: # tests}}', association: '{count, plural, one {Associations: # test} other {Associations: # tests}}', }, scanColumns: {candidate: 'Tested', effect: 'Effect', p: 'p', q: 'q (adjusted)', outcome: 'Outcome'}, outcome: {tested: 'Became a hypothesis', capped: 'Passed, beyond the limit', rejected: 'Did not pass'}, drill: 'Test it', viewTest: 'View test', showAll: 'Show all {count, number} tests', scanNotesHeading: 'What the scan left out', testsIntro: 'Every hypothesis with its evidence and each check the Skeptic ran. A hypothesis you add is tested the same way, and one the scan already searched keeps its false-discovery adjustment.', source: {question: 'Your question', scan: 'Found by the scan', user: 'Added by you'}, kind: {change: 'Change', mechanism: 'Mechanism', anomaly: 'Period', association: 'Association'}, scanScore: 'q {q} among {count, plural, one {# test} other {# tests}}, interval at {level}', evidenceHeading: 'Evidence', evidenceInterval: '{level} interval {low} to {high}', notAvailable: 'Not available: {reason}', noValue: 'n/a', skepticHeading: 'Skeptic checks', rival: 'Rival explanation', reverses: 'reverses the result', notApplicable: '{count, plural, one {# check did not apply} other {# checks did not apply}}', route: { findings: 'Kept as a finding', hypotheses: 'Not kept: try a different or narrower hypothesis', explore: 'Not kept: explore further before testing again', data: 'Not kept: fix the data first', }, methodHeading: 'How this was computed: {name}, version {version}', method: {assumptions: 'Assumptions', limits: 'Where it can mislead', references: 'References'}, addHeading: 'Test a hypothesis of your own', addKind: { change: 'A change in one group', mechanism: 'What moved: records or value per record', anomaly: 'One period stood out', association: 'Two columns move together', }, addForm: { kind: 'Hypothesis', component: 'Component', period: 'A date in the period', x: 'Driver', y: 'Outcome', submit: 'Test', }, component: {volume: 'The number of records', value: 'Value per record'}, testError: 'This hypothesis could not be tested: {message}', analysisFirst: 'State the question and declare the roles first; the scan and the tests follow the analysis.', testsFull: 'At most {count, number} hypotheses can be added to one analysis, so that a saved project holds them all.', testsDataChanged: 'The data changed since this analysis. Run it again to test hypotheses on the current data.', unsaved: { tooLong: '{field} is {length, number} characters long; at most {max, number} are allowed.', controls: '{field} holds control characters; only tabs and line breaks are allowed.', range: '{field} must be a number from {min, number} to {max, number}.', wholeDate: '{field} must be a date in whole UTC milliseconds.', safeInteger: '{field} must be a whole number no further from 0 than {max, number}.', other: '{field} holds a value a saved project cannot hold.', }, chart: { heading: 'Charts', seriesTitle: '{metric} per {grain}', population: '{population} {metric}', legendMean: 'Window mean', priorWindow: 'Prior {periods}', recentWindow: 'Recent {periods}', mean: 'Mean {value}', flagged: 'Unusual', seriesCaption: 'Each point is one complete {grain}, up to {lastDay}. The shaded bands are the two windows the test compared, {periods} each, and the flat lines their means: {prior} before, {recent} recently.', calendarAdjusted: 'Month totals are calendar-adjusted to a month of average length, as the test compares them.', omitted: 'Not shown: {periods} of earlier history the test also used.', flaggedCaption: 'Dots mark periods the scan flagged as unusual, after its false-discovery control.', seriesDescription: '{metric} per {grain}, {first} to {last}. The recent {periods} average {recent}, against {prior} over the prior {periods}.', showTable: 'Show as table', hideTable: 'Hide table', seriesTable: '{metric} per {grain}, as a table', stripTitle: 'Change in {metric}', stripLabel: 'Change in {metric}: {change}, {level} interval {low} to {high}. Changes smaller than {materiality} either way do not matter to the decision.', stripLabelUnbounded: 'Change in {metric}: {change}, too variable to bound. Changes smaller than {materiality} either way do not matter to the decision.', stripZone: 'Not material: {low} to {high}', stripCaption: 'The dot is the change and the bar its {level} interval. The line marks no change; the shaded zone, changes smaller than {materiality} either way, which do not matter to the decision.', stripCaptionUnbounded: 'The dot is the change; it is too variable to bound, so no interval is drawn. The line marks no change; the shaded zone, changes smaller than {materiality} either way.', stripBounds: '{low} to {high}', stripClamped: 'The axis runs from {low} to {high}: a bound past either end is printed as it is, and the bar is cut square at that end.', contributionsTitle: 'Change in {metric} by {dimension}', dimension: 'Dimension', other: 'Other ({count, plural, one {# value} other {# values}})', missing: 'No {dimension}', legendWith: 'With the change', legendAgainst: 'Offsetting it', barLabel: '{change} · {share}', contributionsCaption: \"Each bar is a group's change in total {metric} between the windows, labelled with its share of the whole change. Groups moving against the change have negative shares, so the others can add up to more than 100%.\", contributionsDescription: 'Change in {metric} by {dimension} between the two windows. {group} changed most: {change}.', contributionsTable: 'Change by {dimension}, as a table', }, chartGrain: {day: 'day', week: 'week', month: 'month'}, chartPeriods: { day: '{count, plural, one {# day} other {# days}}', week: '{count, plural, one {# week} other {# weeks}}', month: '{count, plural, one {# month} other {# months}}', }, chartWindow: {prior: 'Prior', recent: 'Recent', history: 'History'}, chartTip: {window: 'Window', mean: 'Window mean', baseline: 'Baseline', z: 'z', q: 'q (adjusted)', tested: 'Tested'}, seriesColumns: {period: 'Period', value: 'Value', window: 'Window', flagged: 'Flagged'}, contributionsColumns: { group: 'Group', prior: 'Prior', recent: 'Recent', change: 'Change', share: 'Share', relative: 'Relative change', records: 'Records', }, }",
+          "description": "English, the default."
+        },
+        {
+          "kind": "function",
+          "name": "messagesFor",
+          "return": {
+            "type": {
+              "text": "ThesisMessages"
+            }
+          },
+          "parameters": [
+            {
+              "name": "overrides",
+              "optional": true,
+              "type": {
+                "text": "MessageOverrides<ThesisMessages> | null"
+              }
+            }
+          ],
+          "description": "The dictionary with `overrides` merged over English."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MESSAGES_EN",
+          "declaration": {
+            "name": "MESSAGES_EN",
+            "module": "dist/messages.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "messagesFor",
+          "declaration": {
+            "name": "messagesFor",
+            "module": "dist/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/project.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A project `load()` refused, as the `error` of its `thesis-error`. Nothing on the element changed. `code` says why:\n`unreadable` (not JSON), `too-large` (over 256 kB as UTF-8), `not-a-project` (no `format: 'apex-thesis/project'`),\n`version-newer` (saved by a newer format version), `invalid` (a field of the wrong type, an unknown value, or a cap\nexceeded); `path` names the field, such as `inputs.question.window` or `board[2].spec.kind`.",
+          "name": "ThesisLoadError",
+          "members": [
+            {
+              "kind": "field",
+              "name": "code",
+              "type": {
+                "text": "ThesisLoadErrorCode"
+              },
+              "readonly": true,
+              "description": "Why it was refused.",
+              "default": "code"
+            },
+            {
+              "kind": "field",
+              "name": "path",
+              "type": {
+                "text": "string | null"
+              },
+              "readonly": true,
+              "description": "The field at fault, where there is one.",
+              "default": "path"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "'ThesisLoadError'"
+            }
+          ],
+          "superclass": {
+            "name": "Error",
+            "package": "global:"
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ThesisLoadError",
+          "declaration": {
+            "name": "ThesisLoadError",
+            "module": "dist/project.js"
+          }
+        }
+      ]
+    }
+  ]
+}
